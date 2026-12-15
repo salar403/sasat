@@ -30,7 +30,7 @@ load_env() {
     done < .env
 }
 
-# Cron invokes /bin/sh by default. Single-quote each value for that shell.
+# Cron uses a POSIX shell. Single-quote each value for that shell.
 shell_quote() {
     local value=${1//\'/\'\\\'\'}
     printf "'%s'" "$value"
@@ -42,7 +42,12 @@ install_cron() {
         die 'START_MY_DAY_TIME must be HH:MM in 24-hour time, for example 07:30.'
     hour=$((10#${BASH_REMATCH[1]}))
     minute=$((10#${BASH_REMATCH[2]}))
-    command -v crontab >/dev/null || die 'Install crontab and use a host that runs cron.'
+    if ! command -v crontab >/dev/null; then
+        if [[ -n ${TERMUX_VERSION:-} ]]; then
+            die 'Install cron with pkg install cronie termux-services.'
+        fi
+        die 'Install a cron package that provides crontab.'
+    fi
     codex_bin=$(type -P "${CODEX_BIN:-codex}") || die 'Set CODEX_BIN to the Codex executable.'
     [[ $codex_bin == /* ]] || codex_bin=$project_dir/$codex_bin
 
