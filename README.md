@@ -47,6 +47,22 @@ pkg install cronie termux-services jq util-linux gawk
 # If Codex is missing on your device:
 pkg install codex
 ```
+if pkg install codex did not work, use bellow commands
+```
+cd "$HOME" &&
+curl -fLO https://termux.librehat.com/apt/termux-main/pool/main/c/codex/codex_0.177.4-1_aarch64.deb &&
+apt install ./codex_0.177.4-1_aarch64.deb &&
+codex --version
+apt install --reinstall 'openssl=1:4.1.1' &&
+ls -l "$PREFIX/lib/libssl.so.4" &&
+LD_LIBRARY_PATH= "$PREFIX/bin/codex" --version
+cd "$HOME" &&
+curl -fL 'https://termux.librehat.com/apt/termux-main/pool/main/o/openssl/openssl_1:4.1.1_aarch64.deb' -o openssl4.deb &&
+curl -fL 'https://termux.librehat.com/apt/termux-main/pool/main/o/openssl3/openssl3_3.6.5_aarch64.deb' -o openssl3.deb &&
+apt install ./openssl3.deb ./openssl4.deb &&
+ls -l "$PREFIX/lib/libssl.so.4" &&
+codex --version
+```
 
 Open a new Termux session to start the service manager. Then run these commands from the project directory.
 
@@ -59,4 +75,4 @@ bash start-my-day.sh
 crontab -l
 ```
 
-Skip the login command if you're already signed in. Leave `OPENAI_API_KEY` blank to use your ChatGPT login. Set `START_MY_DAY_TIME` in `.env` before installing the schedule. Cron must be running when the job is due. To restart enabled services after a phone reboot, follow the [Termux:Boot service setup](https://github.com/termux/termux-boot#examples).
+Skip the login command if you're already signed in. Set `START_MY_DAY_TIME` in `.env` before installing the schedule. Cron must be running when the job is due. To restart enabled services after a phone reboot, follow the [Termux:Boot service setup](https://github.com/termux/termux-boot#examples).
